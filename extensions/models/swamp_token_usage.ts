@@ -311,9 +311,11 @@ export const model = {
         "token's value or key prefix.",
       arguments: RunArgsSchema,
       execute: async (args: RunArgs, context: MethodContext) => {
+        // Checked first, so an input that isn't a collective is never logged.
+        const collectives = parseCollectives(args.collectives);
         context.logger?.info(
           "Listing the tokens of {collectives}, up to 8 s each",
-          { collectives: args.collectives },
+          { collectives: collectives.join(", ") },
         );
         const result = await behaviour.audit(args, context.globalArgs);
         // Names, statuses and counts only: no token field is logged.

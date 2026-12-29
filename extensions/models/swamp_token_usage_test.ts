@@ -454,6 +454,8 @@ Deno.test("AC8: no token value or key prefix in any answer, result, log or error
     model.methods.audit.execute({ collectives: "swk_PLANTED;x" }, ctx)
   );
   assertEquals((err as Error).message.includes("swk_PLANTED"), false);
+  // A token pasted as the input is not logged either.
+  assertEquals(captured.logs.join("\n").includes("swk_PLANTED"), false);
 });
 
 Deno.test("AC11: latest with no audit stored writes no items", async () => {
