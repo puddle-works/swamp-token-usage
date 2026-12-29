@@ -260,6 +260,7 @@ interface MethodContext {
   globalArgs: GlobalArgs;
   logger?: {
     info: (message: string, props: Record<string, unknown>) => void;
+    warn: (message: string, props: Record<string, unknown>) => void;
   };
   writeResource: (
     specName: string,
@@ -310,18 +311,23 @@ export const model = {
         "token's value or key prefix.",
       arguments: RunArgsSchema,
       execute: async (args: RunArgs, context: MethodContext) => {
+        context.logger?.info(
+          "Listing the tokens of {collectives}, up to 8 s each",
+          { collectives: args.collectives },
+        );
         const result = await behaviour.audit(args, context.globalArgs);
         // Names, statuses and counts only: no token field is logged.
         for (const c of result.collectives) {
-          context.logger?.info(
-            "{collective}: {status}, {tokens} tokens, {flags} flags",
-            {
-              collective: c.collective,
-              status: c.status,
-              tokens: c.tokens.length,
-              flags: c.flags.length,
-            },
-          );
+          const props = {
+            collective: c.collective,
+            status: c.status,
+            tokens: c.tokens.length,
+            flags: c.flags.length,
+          };
+          const message =
+            "{collective}: {status}, {tokens} tokens, {flags} flags";
+          if (c.status === "listed") context.logger?.info(message, props);
+          else context.logger?.warn(message, props);
         }
         const handle = await context.writeResource("audit", "audit", result);
         return { dataHandles: [handle] };
@@ -334,6 +340,9 @@ export const model = {
         "With no audit stored it answers with no lines.",
       arguments: LatestArgsSchema,
       execute: async (args: LatestArgs, context: MethodContext) => {
+        context.logger?.info("Answering {view} from the stored audit", {
+          view: args.view,
+        });
         const raw = await context.readResource?.("audit") ?? null;
         const parsed = raw === null ? null : AuditSchema.safeParse(raw);
         const stored = parsed?.success ? parsed.data : null;

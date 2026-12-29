@@ -175,6 +175,25 @@ Deno.test("swamp's error on standard error, as it really writes it, is classifie
     ],
     [JSON.stringify({ error: `Collective "x" not found.` }), "no-access"],
     [`plain text ${planted}`, "failed"],
+    [
+      `${
+        JSON.stringify(
+          {
+            error:
+              `You do not have permission to list tokens for collective "x".`,
+          },
+          null,
+          2,
+        )
+      }\nA new version of swamp is available. ${planted}`,
+      "no-access",
+    ],
+    [
+      `Notice: ${planted}\n${
+        JSON.stringify({ error: `Collective "x" not found.` })
+      }`,
+      "no-access",
+    ],
   ];
   for (const [stderr, status] of cases) {
     const listing = await listCollective("@puddleworks", fake(1, "", stderr));

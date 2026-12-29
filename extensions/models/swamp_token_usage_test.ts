@@ -66,14 +66,15 @@ function context(
   stored: Record<string, Record<string, unknown> | null> = {},
 ) {
   const captured: Captured = { writes: [], logs: [] };
-  const log = (message: string, props: Record<string, unknown>) => {
-    captured.logs.push(`${message} ${JSON.stringify(props)}`);
-  };
+  const at =
+    (level: string) => (message: string, props: Record<string, unknown>) => {
+      captured.logs.push(`${level} ${message} ${JSON.stringify(props)}`);
+    };
   return {
     captured,
     ctx: {
       globalArgs,
-      logger: { info: log, warn: log },
+      logger: { info: at("info"), warn: at("warn") },
       writeResource: (
         specName: string,
         name: string,
@@ -393,6 +394,33 @@ Deno.test("Q1: an unread collective stays within the first 20 lines with 25 flag
     assertEquals(items.length > 20, true, view);
     assertEquals(within20(items), true, view);
   }
+});
+
+Deno.test("both methods log on entry, and an unread collective is a warning", async () => {
+  const { ctx, captured } = context(SETTINGS);
+  const seen: number[] = [];
+  using _swamp = stub(io, "runSwamp", (args: string[]) => {
+    seen.push(captured.logs.length);
+    return fakeSwamp({
+      "example-two": NO_ACCESS,
+      puddleworks: { code: 0, stdout: FIVE },
+    })(args);
+  });
+  using _now = stub(io, "now", () => NOW);
+  await model.methods.audit.execute(
+    { collectives: "@example-two,@puddleworks" },
+    ctx,
+  );
+  // Something is logged before the first listing starts.
+  assertEquals(seen[0] > 0, true);
+  assertEquals(captured.logs[0].startsWith("info "), true);
+  const unread = captured.logs.filter((l) => l.includes("@example-two"));
+  const listed = captured.logs.filter((l) => l.includes("listed"));
+  assertEquals(unread.some((l) => l.startsWith("warn ")), true);
+  assertEquals(listed.every((l) => l.startsWith("info ")), true);
+  const before = captured.logs.length;
+  await model.methods.latest.execute({ view: "expiring" }, ctx);
+  assertEquals(captured.logs.length - before >= 2, true);
 });
 
 Deno.test("AC8: no token value or key prefix in any answer, result, log or error", async () => {

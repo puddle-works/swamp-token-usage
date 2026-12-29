@@ -120,17 +120,28 @@ function wellFormed(t: unknown): t is Raw {
     strOrNull(t.mintedByTokenId ?? null);
 }
 
-/** swamp's JSON error, from standard error or else standard output. */
-function errorBody(reply: SwampReply): Raw | null {
-  for (const text of [reply.stderr ?? "", reply.stdout]) {
+/** A JSON object in the text: all of it, or from its first `{` to its last `}`. */
+function jsonIn(text: string): Raw | null {
+  const from = text.indexOf("{");
+  const to = text.lastIndexOf("}");
+  const tries = [text, from >= 0 && to > from ? text.slice(from, to + 1) : ""];
+  for (const t of tries) {
     try {
-      const body: unknown = JSON.parse(text);
+      const body: unknown = JSON.parse(t);
       if (isObj(body)) return body;
     } catch {
-      // Not JSON: try the other stream.
+      // Not JSON: try the next.
     }
   }
   return null;
+}
+
+/**
+ * swamp's JSON error, from standard error or else standard output, even
+ * with a notice line before or after it.
+ */
+function errorBody(reply: SwampReply): Raw | null {
+  return jsonIn(reply.stderr ?? "") ?? jsonIn(reply.stdout);
 }
 
 /** Which way a failed listing failed, from swamp's JSON error alone. */
