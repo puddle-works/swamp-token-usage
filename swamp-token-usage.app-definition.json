@@ -1,0 +1,23 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/swamp-token-usage",
+  "workflow": "@puddleworks/swamp-token-usage",
+  "settings": [
+    {
+      "name": "expectedTokens",
+      "description": "The tokens you expect, as a list: per token its collective (default @puddleworks), its name, its scopes and a note on where it is used. Kept in the calling repo, never in the extension's repo; the note is not checked. With none set, every active token is flagged unexpected.",
+      "sensitive": false
+    },
+    {
+      "name": "unusedDays",
+      "description": "An active token not used for more than this many days, or never used, is flagged unused. Default 30.",
+      "sensitive": false
+    },
+    {
+      "name": "expiringDays",
+      "description": "An active token that expires within this many days is flagged expiring. Default 14.",
+      "sensitive": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "apiVersion": "puddleworks.dev/factory-profile/v1",
+  "kind": "FactoryProfile",
+  "extension": "@puddleworks/swamp-token-usage",
+  "home": {
+    "for": "For one or more swamp collectives, read each collective API token's metadata through swamp's own token listing and the sign-in already on the computer, compare it with the expected-token list in the calling repo's settings, flag unexpected, missing, scope-mismatched, unused and expiring tokens, and store a dated result that later questions are answered from; it never creates, revokes or deletes a token, and never stores or shows a token's value or key prefix.",
+    "never": [
+      "Never creating, revoking, deleting or renewing tokens; the owner does that by hand",
+      "Never swamp serve tokens, which @puddleworks/serve-token-expiry covers",
+      "Never where tokens are stored, such as GitHub secrets or vaults; the note in the expected list is not checked",
+      "Never personal sign-ins and tokens of other services"
+    ]
+  },
+  "methods": [
+    {
+      "name": "run",
+      "model": "extensions/models/swamp_token_usage.ts",
+      "workflow": "workflows/workflow-swamp-token-usage.yaml",
+      "recipe": "workflows/workflow-swamp-token-usage-recipe.yaml",
+      "readOnly": true,
+      "serves": [
+        "f3b19c89-1f7a-4740-b708-485ae198228f"
+      ]
+    }
+  ],
+  "newMethods": {
+    "model": "extensions/models/swamp_token_usage.ts",
+    "workflow": "workflows/",
+    "tests": "extensions/models/swamp_token_usage_test.ts"
+  },
+  "reuse": [],
+  "fixtures": [],
+  "invariants": [
+    {
+      "id": "INV1",
+      "text": "Never creating, revoking, deleting or renewing tokens; the owner does that by hand"
+    },
+    {
+      "id": "INV2",
+      "text": "Never swamp serve tokens, which @puddleworks/serve-token-expiry covers"
+    },
+    {
+      "id": "INV3",
+      "text": "Never where tokens are stored, such as GitHub secrets or vaults; the note in the expected list is not checked"
+    },
+    {
+      "id": "INV4",
+      "text": "Never personal sign-ins and tokens of other services"
+    },
+    {
+      "id": "INV5",
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+    }
+  ]
+}

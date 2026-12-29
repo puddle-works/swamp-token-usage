@@ -1,0 +1,35 @@
+id: 2b1089ae-06c6-4a9a-add4-7da3d8e9d1d9
+name: "@puddleworks/swamp-token-usage"
+description: "For one or more swamp collectives, read each collective API token's metadata through swamp's own token listing and the sign-in already on the computer, compare it with the expected-token list in the calling repo's settings, flag unexpected, missing, scope-mismatched, unused and expiring tokens, and store a dated result that later questions are answered from; it never creates, revokes or deletes a token, and never stores or shows a token's value or key prefix."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    collectives:
+      type: string
+      description: "The collectives to audit, comma-separated, with or without the leading @. Defaults to @puddleworks."
+      default: "@puddleworks"
+  required: []
+
+jobs:
+  - name: main
+    description: "Run swamp-token-usage once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One dated audit stored per run. For each collective: its tokens, or why it could not be read (no sign-in, or no access) with nothing stored for that collective while the others are still audited. Each token with its name, status (active, expired or revoked), enabled, scopes, created, expires, last used, fingerprint and the token that minted it, never its value or key prefix; expired and revoked tokens are listed as closed. The flags: unexpected (an active token not in the expected list), missing (an expected token absent, expired or revoked), scope mismatch (naming the extra and the absent scopes), unused (never used, or not used within the unused limit, with its last use) and expiring (within the expiring limit, with its date). A verdict of all as expected or flags found, with a count per flag. A latest method answers from the last stored audit alone, as the whole audit, the unused and unexpected tokens, or the tokens expiring soon."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: swamp-token-usage-model
+          methodName: run
+          inputs:
+            collectives: ${{ inputs.collectives }}

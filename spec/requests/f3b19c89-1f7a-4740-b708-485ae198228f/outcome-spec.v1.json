@@ -1,0 +1,140 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "f3b19c89-1f7a-4740-b708-485ae198228f",
+    "title": "Audit swamp collective credentials",
+    "initialDescription": "(on the request's page)",
+    "currentProcess": "(on the request's page)",
+    "url": "http://127.0.0.1:3002/requests/f3b19c89-1f7a-4740-b708-485ae198228f"
+  },
+  "specification": {
+    "version": 1,
+    "kind": "app",
+    "problemStatement": "Collective API tokens for @puddleworks are created for CI, publishing and tests, and are rarely checked again. Nothing shows which tokens are still active, which are no longer used, which have wider scopes than their job needs, or which are about to expire. An agent checks them by hand with swamp auth token list and compares the output by eye, and the result is not kept.",
+    "desiredOutcome": "A new read-only swamp behavior, @puddleworks/swamp-token-usage. Its audit method lists each token of the chosen collectives with its name, status, scopes, creation, expiry, last use and fingerprint, compares them with a list of expected tokens in the calling repo's settings, flags what does not match, and stores a dated result. It never creates, revokes or deletes a token, and never shows a token's value.",
+    "scope": {
+      "in": [
+        "An audit method for one or more collectives, @puddleworks by default, using swamp's own token listing and the sign-in already on the computer",
+        "Per token: name, status (active, expired or revoked), enabled, scopes, created, expires, last used, fingerprint and which token minted it",
+        "An expected-token list in the behavior's settings: per token its name, its scopes and a note on where it is used, kept in the calling repo and never in the extension's repo",
+        "Flags: unexpected (an active token not in the list), missing (an expected token not found or not active), scope mismatch (wider or narrower than expected, naming the scopes), unused (never used, or not used for 30 days), expiring (within 14 days); both day limits are settings",
+        "Expired and revoked tokens listed as closed, flagged only when they are still expected",
+        "A verdict of all as expected or flags found, with a count per flag",
+        "A latest method that answers from the last stored audit alone",
+        "The puddlerouter recipes for all three phrases, shipped inside this extension, all reads"
+      ],
+      "out": [
+        "Creating, revoking, deleting or renewing tokens; the owner does that by hand",
+        "swamp serve tokens, which @puddleworks/serve-token-expiry covers",
+        "Where tokens are stored, such as GitHub secrets or vaults; the note in the expected list is not checked",
+        "Personal sign-ins and tokens of other services"
+      ]
+    },
+    "constraints": [
+      "Read-only: it runs only swamp's token listing and never a create, revoke or delete command",
+      "No token value or key prefix is read into, stored in or shown by any answer or result",
+      "It asks for no new credential and stores none; with no sign-in or no access to a collective it says so and stores nothing for that collective",
+      "Tests use a made-up token list through a test seam; no real token name, ID, fingerprint or collective member appears in the repo, tests or commits",
+      "Tests pass on macOS and on Linux in podman"
+    ],
+    "assumptions": [
+      "The sign-in on the computer can list the collective's tokens",
+      "Last use as reported by swamp is accurate enough to call a token unused",
+      "The expected-token list is written by the owner; with none set, every active token is flagged unexpected"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "audit on a made-up list of five tokens records each with name, status, enabled, scopes, created, expires, last used, fingerprint and minting token, and stores a dated result."
+      },
+      {
+        "id": "AC2",
+        "text": "An active token not in the expected list is flagged unexpected; an expected token that is absent, expired or revoked is flagged missing."
+      },
+      {
+        "id": "AC3",
+        "text": "A token whose scopes differ from the expected ones is flagged scope mismatch, naming the extra and the absent scopes."
+      },
+      {
+        "id": "AC4",
+        "text": "An active token never used, or last used more than 30 days ago, is flagged unused; setting the limit to 60 days changes the result accordingly."
+      },
+      {
+        "id": "AC5",
+        "text": "An active token expiring within 14 days is flagged expiring with its date; the limit is a setting."
+      },
+      {
+        "id": "AC6",
+        "text": "Expired and revoked tokens not in the expected list are listed as closed and not flagged."
+      },
+      {
+        "id": "AC7",
+        "text": "With no sign-in, or no access to a collective, audit says so for that collective, stores nothing for it and audits the others."
+      },
+      {
+        "id": "AC8",
+        "text": "No answer, stored result, log or error contains a token value or key prefix, checked by a test that plants made-up ones in the listing."
+      },
+      {
+        "id": "AC9",
+        "text": "The code runs no swamp command other than the token listing, checked by a test of every command it invokes."
+      },
+      {
+        "id": "AC10",
+        "text": "Through puddlerouter, the three phrases are answered without Claude, the audit phrase by running audit and the other two from the stored result."
+      },
+      {
+        "id": "AC11",
+        "text": "With no audit stored, the two stored-result phrases give the whenEmpty answer."
+      },
+      {
+        "id": "AC12",
+        "text": "The README shows an expected-token list with made-up names, each flag and its setting, and says that revoking stays a manual step."
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "audit the swamp collective tokens",
+          "answer": "@puddleworks tokens at 2026-12-29 12:00 UTC: 6 active, 3 closed. Flags: 2.\n- example-ci-old: unused (last used 2026-10-02)\n- example-publish: scope mismatch (extra: tokens:mint)"
+        },
+        {
+          "phrase": "are any swamp tokens unused or unexpected",
+          "answer": "From the audit at 2026-12-29 12:00 UTC:\n- example-ci-old: unused (last used 2026-10-02)\nNo unexpected tokens."
+        },
+        {
+          "phrase": "which swamp tokens expire soon",
+          "answer": "Expiring within 14 days, from the audit at 2026-12-29 12:00 UTC:\n- example-test-reader: expires 2027-01-05"
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "No swamp token audit has been run yet. Ask \"audit the swamp collective tokens\" to run one.",
+      "candidateExtensions": [
+        "@puddleworks/swamp-token-usage"
+      ]
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "risk": "low",
+    "complexity": "small"
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-29T13:13:44.842Z",
+    "specHash": "f76806234a4d5330f817967b46c4c0b1b0004c8cbf069e51c8a4cb6448918b13"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-29T13:16:24.835Z"
+}

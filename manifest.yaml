@@ -1,0 +1,18 @@
+manifestVersion: 1
+name: "@puddleworks/swamp-token-usage"
+version: "2026.12.29.1"
+description: "For one or more swamp collectives, read each collective API token's metadata through swamp's own token listing and the sign-in already on the computer, compare it with the expected-token list in the calling repo's settings, flag unexpected, missing, scope-mismatched, unused and expiring tokens, and store a dated result that later questions are answered from; it never creates, revokes or deletes a token, and never stores or shows a token's value or key prefix."
+repository: "https://github.com/puddle-works/swamp-token-usage"
+license: MIT
+visibility: public
+labels:
+  - puddlerouter-recipe
+additionalFiles:
+  - README.md
+  - LICENSE
+  - swamp-token-usage.app-definition.json
+models:
+  - swamp_token_usage.ts
+workflows:
+  - workflow-swamp-token-usage.yaml
+  - workflow-swamp-token-usage-recipe.yaml
