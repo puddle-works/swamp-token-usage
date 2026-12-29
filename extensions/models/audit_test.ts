@@ -38,8 +38,8 @@ const want = (name: string, scopes = ["extensions:read"]): Expected => ({
   name,
   scopes,
 });
-const kinds = (flags: { kind: string; token: string }[]) =>
-  flags.map((f) => `${f.token}:${f.kind}`);
+const kinds = (flags: { kind: string; name: string }[]) =>
+  flags.map((f) => `${f.name}:${f.kind}`);
 
 Deno.test("AC2: an open token not expected is unexpected", () => {
   const flags = flagsFor([token("example-a")], [], NOW, LIMITS);
@@ -55,7 +55,7 @@ Deno.test("AC2: an expected token absent, only expired or only revoked is missin
     LIMITS,
   );
   assertEquals(
-    flags.map((f) => [f.token, f.kind, f.detail, f.fingerprint]),
+    flags.map((f) => [f.name, f.kind, f.detail, f.fingerprint]),
     [
       ["example-gone", "missing", "not found", null],
       ["example-exp", "missing", "expired", null],
@@ -115,7 +115,7 @@ Deno.test("AC4: unused at more than 30 days or never used; the limit is a settin
   const expected = listing.map((t) => want(t.name));
   const at30 = flagsFor(listing, expected, NOW, LIMITS);
   assertEquals(
-    at30.map((f) => [f.token, f.detail]),
+    at30.map((f) => [f.name, f.detail]),
     [
       ["example-never", "never used"],
       ["example-31", `last used ${ago(31).slice(0, 10)}`],
@@ -138,7 +138,7 @@ Deno.test("AC5: expiring within 14 days with its date; the limit is a setting", 
   const expected = listing.map((t) => want(t.name));
   const at14 = flagsFor(listing, expected, NOW, LIMITS);
   assertEquals(
-    at14.map((f) => [f.token, f.kind, f.detail]),
+    at14.map((f) => [f.name, f.kind, f.detail]),
     [
       ["example-13", "expiring", `expires ${ahead(13).slice(0, 10)}`],
       ["example-14", "expiring", `expires ${ahead(14).slice(0, 10)}`],

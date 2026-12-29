@@ -41,7 +41,7 @@ export interface Flag {
   /** What is wrong. */
   kind: Kind;
   /** The token's name, or the expected name for `missing`. */
-  token: string;
+  name: string;
   /** The flagged token's fingerprint; null for `missing`. */
   fingerprint: string | null;
   /** The detail shown with it, such as `last used 2026-10-02`; "" when none. */
@@ -130,7 +130,7 @@ export function flagsFor(
   const expiringBy = now.getTime() + limits.expiringDays * DAY_MS;
   for (const t of open) {
     const flag = (kind: Kind, detail: string) =>
-      flags.push({ kind, token: t.name, fingerprint: t.fingerprint, detail });
+      flags.push({ kind, name: t.name, fingerprint: t.fingerprint, detail });
     const e = wanted.get(t.name);
     if (!e) flag("unexpected", "");
     else if (!sameSet(t.scopes, [...new Set(e.scopes)])) {
@@ -153,7 +153,7 @@ export function flagsFor(
       .sort((a, b) => byText(b.created, a.created))[0];
     flags.push({
       kind: "missing",
-      token: e.name,
+      name: e.name,
       fingerprint: null,
       detail: latest ? latest.status : "not found",
     });

@@ -125,7 +125,7 @@ const FlagSchema = z.object({
     "unused",
     "expiring",
   ]),
-  token: z.string(),
+  name: z.string(),
   fingerprint: z.string().nullable(),
   detail: z.string(),
 });

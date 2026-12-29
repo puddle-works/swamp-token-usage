@@ -29,7 +29,7 @@ export function stamp(iso: string): string {
 }
 
 const byNameThenKind = (a: Flag, b: Flag) =>
-  byText(a.token, b.token) ||
+  byText(a.name, b.name) ||
   KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
 
 const NONE_LISTED = "No collective could be listed.";
@@ -50,7 +50,7 @@ export function auditLines(audit: AuditCore): string[] {
     );
     for (const f of [...c.flags].sort(byNameThenKind)) {
       lines.push(
-        `- ${f.token}: ${LABEL[f.kind]}${f.detail ? ` (${f.detail})` : ""}`,
+        `- ${f.name}: ${LABEL[f.kind]}${f.detail ? ` (${f.detail})` : ""}`,
       );
     }
   }
@@ -66,7 +66,7 @@ function flagsOf(audit: AuditCore, kind: Kind) {
   return audit.collectives.flatMap((c) =>
     c.flags.filter((f) => f.kind === kind).map((f) => ({
       ...f,
-      shown: several ? `${c.collective}/${f.token}` : f.token,
+      shown: several ? `${c.collective}/${f.name}` : f.name,
     }))
   );
 }
