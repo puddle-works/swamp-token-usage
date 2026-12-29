@@ -7,6 +7,7 @@ license: MIT
 visibility: public
 labels:
   - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
@@ -16,3 +17,5 @@ models:
 workflows:
   - workflow-swamp-token-usage.yaml
   - workflow-swamp-token-usage-recipe.yaml
+  - workflow-swamp-token-unused-recipe.yaml
+  - workflow-swamp-token-expiring-recipe.yaml

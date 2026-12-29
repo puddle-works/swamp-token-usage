@@ -30,6 +30,6 @@ jobs:
         task:
           type: model_method
           modelIdOrName: swamp-token-usage-model
-          methodName: run
+          methodName: audit
           inputs:
             collectives: ${{ inputs.collectives }}

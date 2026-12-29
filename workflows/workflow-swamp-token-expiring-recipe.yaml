@@ -1,0 +1,31 @@
+id: 303d8739-5be5-4ff1-ad64-ca0658938f30
+name: "@puddleworks/swamp-token-expiring-recipe"
+description: "Answer which swamp tokens expire soon from the last stored audit, without calling a model."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"swamp-token-expiring","extension":"@puddleworks/swamp-token-usage","pattern":"which swamp tokens expire soon(?: ?[?.!]+)?","dataName":"latest-expiring","inputs":{},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No swamp token audit has been run yet. Ask \"audit the swamp collective tokens\" to run one.","source":{"url":"http://127.0.0.1:3002/requests/f3b19c89-1f7a-4740-b708-485ae198228f","version":1}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Answer which swamp tokens expire soon from the last stored audit, without calling a model."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: latest
+        description: "Read the tokens expiring soon from the last stored audit; starts nothing."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: swamp-token-usage-model
+          methodName: latest
+          inputs: 
+            view: expiring

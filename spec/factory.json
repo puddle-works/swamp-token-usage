@@ -13,10 +13,19 @@
   },
   "methods": [
     {
-      "name": "run",
+      "name": "audit",
       "model": "extensions/models/swamp_token_usage.ts",
       "workflow": "workflows/workflow-swamp-token-usage.yaml",
       "recipe": "workflows/workflow-swamp-token-usage-recipe.yaml",
+      "readOnly": true,
+      "serves": [
+        "f3b19c89-1f7a-4740-b708-485ae198228f"
+      ]
+    },
+    {
+      "name": "latest",
+      "model": "extensions/models/swamp_token_usage.ts",
+      "recipe": "workflows/workflow-swamp-token-unused-recipe.yaml",
       "readOnly": true,
       "serves": [
         "f3b19c89-1f7a-4740-b708-485ae198228f"
@@ -28,8 +37,30 @@
     "workflow": "workflows/",
     "tests": "extensions/models/swamp_token_usage_test.ts"
   },
-  "reuse": [],
-  "fixtures": [],
+  "reuse": [
+    {
+      "path": "extensions/models/_lib/listing.ts",
+      "what": "Runs and reads swamp auth token list, dropping key prefix and ids; the fixed reasons for an unread collective"
+    },
+    {
+      "path": "extensions/models/_lib/audit.ts",
+      "what": "Flags one collective's tokens against the expected ones and builds the stored audit"
+    },
+    {
+      "path": "extensions/models/_lib/answers.ts",
+      "what": "The audit's answer lines and the views latest answers with"
+    },
+    {
+      "path": "extensions/models/_lib/kinds.ts",
+      "what": "The flag kinds in their order, and a code-point text order"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "extensions/models/testdata/five-tokens.json",
+      "what": "Five made-up tokens with planted key prefixes, values and ids"
+    }
+  ],
   "invariants": [
     {
       "id": "INV1",
@@ -50,6 +81,22 @@
     {
       "id": "INV5",
       "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+    },
+    {
+      "id": "INV6",
+      "text": "The only command run is swamp auth token list --collective C --json; latest runs none (tested in extensions/models/swamp_token_usage_test.ts)"
+    },
+    {
+      "id": "INV7",
+      "text": "No token value, key prefix or id is stored, logged or shown (tested in extensions/models/swamp_token_usage_test.ts)"
+    },
+    {
+      "id": "INV8",
+      "text": "Expired and revoked tokens get no flag of their own (tested in extensions/models/audit_test.ts)"
+    },
+    {
+      "id": "INV9",
+      "text": "A collective that can't be listed stores nothing, isn't flagged, is named first in every answer, and no answer gives an all-clear when nothing was listed (tested in extensions/models/answers_test.ts)"
     }
   ]
 }

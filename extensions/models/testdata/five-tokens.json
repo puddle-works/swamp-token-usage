@@ -1,0 +1,72 @@
+[
+  {
+    "id": "tok-example-1",
+    "name": "example-ci",
+    "keyPrefix": "swk_PLANTED_PREFIX_1",
+    "key": "swk_PLANTED_VALUE_1",
+    "fingerprint": "fp-example-1",
+    "enabled": true,
+    "expiresAt": null,
+    "createdAt": "2026-09-01T10:00:00.000Z",
+    "lastUsedAt": "2026-12-28T09:00:00.000Z",
+    "scopes": ["extensions:read", "extensions:push"],
+    "mintedByTokenId": null,
+    "status": "active"
+  },
+  {
+    "id": "tok-example-2",
+    "name": "example-publish",
+    "keyPrefix": "swk_PLANTED_PREFIX_2",
+    "key": "swk_PLANTED_VALUE_2",
+    "fingerprint": "fp-example-2",
+    "enabled": true,
+    "expiresAt": "2027-06-30T00:00:00.000Z",
+    "createdAt": "2026-10-01T10:00:00.000Z",
+    "lastUsedAt": "2026-12-20T09:00:00.000Z",
+    "scopes": ["tokens:mint", "extensions:push"],
+    "mintedByTokenId": "tok-example-1",
+    "status": "active"
+  },
+  {
+    "id": "tok-example-3",
+    "name": "example-ci-old",
+    "keyPrefix": "swk_PLANTED_PREFIX_3",
+    "key": "swk_PLANTED_VALUE_3",
+    "fingerprint": "fp-example-3",
+    "enabled": false,
+    "expiresAt": null,
+    "createdAt": "2026-05-01T10:00:00.000Z",
+    "lastUsedAt": "2026-10-02T08:30:00.000Z",
+    "scopes": ["extensions:read"],
+    "mintedByTokenId": "tok-example-not-listed",
+    "status": "active"
+  },
+  {
+    "id": "tok-example-4",
+    "name": "example-test-reader",
+    "keyPrefix": "swk_PLANTED_PREFIX_4",
+    "key": "swk_PLANTED_VALUE_4",
+    "fingerprint": "fp-example-4",
+    "enabled": true,
+    "expiresAt": "2027-01-05T00:00:00.000Z",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "lastUsedAt": null,
+    "scopes": ["extensions:read"],
+    "mintedByTokenId": null,
+    "status": "active"
+  },
+  {
+    "id": "tok-example-5",
+    "name": "example-old-revoked",
+    "keyPrefix": "swk_PLANTED_PREFIX_5",
+    "key": "swk_PLANTED_VALUE_5",
+    "fingerprint": "fp-example-5",
+    "enabled": false,
+    "expiresAt": null,
+    "createdAt": "2026-01-01T10:00:00.000Z",
+    "lastUsedAt": "2026-02-01T10:00:00.000Z",
+    "scopes": ["extensions:*"],
+    "mintedByTokenId": null,
+    "status": "revoked"
+  }
+]

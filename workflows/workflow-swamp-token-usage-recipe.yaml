@@ -1,11 +1,11 @@
 id: 6fa2e7ed-0aff-4269-97db-ca35fb4bceab
 name: "@puddleworks/swamp-token-usage-recipe"
-description: "Answer the phrases agreed for swamp-token-usage."
+description: "Audit the @puddleworks collective tokens and answer with the flags, without calling a model."
 version: 1
 tags:
   maxReruns: "3"
   maxWallClock: "1m"
-  puddlerouterRecipe: '{"id":"swamp-token-usage","extension":"@puddleworks/swamp-token-usage","pattern":"^(?:audit the swamp collective tokens|are any swamp tokens unused or unexpected|which swamp tokens expire soon)(?: ?[?.!]+)?$","dataName":"result","inputs":{},"each":{"path":"items","line":"{TODO_field_of_each_item}"},"template":"One dated audit stored per run. For each collective: its tokens, or why it could not be read (no sign-in, or no access) with nothing stored for that collective while the others are still audited. Each token with its name, status (active, expired or revoked), enabled, scopes, created, expires, last used, fingerprint and the token that minted it, never its value or key prefix; expired and revoked tokens are listed as closed. The flags: unexpected (an active token not in the expected list), missing (an expected token absent, expired or revoked), scope mismatch (naming the extra and the absent scopes), unused (never used, or not used within the unused limit, with its last use) and expiring (within the expiring limit, with its date). A verdict of all as expected or flags found, with a count per flag. A latest method answers from the last stored audit alone, as the whole audit, the unused and unexpected tokens, or the tokens expiring soon.\n{lines}","empty":"No swamp token audit has been run yet. Ask \"audit the swamp collective tokens\" to run one.","source":{"url":"http://127.0.0.1:3002/requests/f3b19c89-1f7a-4740-b708-485ae198228f","version":1}}'
+  puddlerouterRecipe: '{"id":"swamp-token-audit","extension":"@puddleworks/swamp-token-usage","pattern":"audit the swamp collective tokens(?: ?[?.!]+)?","dataName":"audit","inputs":{},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No swamp token audit has been run yet. Ask \"audit the swamp collective tokens\" to run one.","source":{"url":"http://127.0.0.1:3002/requests/f3b19c89-1f7a-4740-b708-485ae198228f","version":1}}'
 
 inputs:
   type: object
@@ -14,17 +14,17 @@ inputs:
 
 jobs:
   - name: main
-    description: "Run swamp-token-usage once for a phrase agreed for it."
+    description: "Audit the @puddleworks collective tokens and answer with the flags, without calling a model."
     dependsOn: []
     weight: 0
     steps:
-      - name: run
-        description: "One dated audit stored per run. For each collective: its tokens, or why it could not be read (no sign-in, or no access) with nothing stored for that collective while the others are still audited. Each token with its name, status (active, expired or revoked), enabled, scopes, created, expires, last used, fingerprint and the token that minted it, never its value or key prefix; expired and revoked tokens are listed as closed. The flags: unexpected (an active token not in the expected list), missing (an expected token absent, expired or revoked), scope mismatch (naming the extra and the absent scopes), unused (never used, or not used within the unused limit, with its last use) and expiring (within the expiring limit, with its date). A verdict of all as expected or flags found, with a count per flag. A latest method answers from the last stored audit alone, as the whole audit, the unused and unexpected tokens, or the tokens expiring soon."
+      - name: audit
+        description: "List each @puddleworks token through swamp auth token list, compare it with the expected tokens and store the dated audit."
         dependsOn: []
         weight: 0
         allowFailure: false
         task:
           type: model_method
           modelIdOrName: swamp-token-usage-model
-          methodName: run
+          methodName: audit
           inputs: {}

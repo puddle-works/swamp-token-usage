@@ -1,0 +1,31 @@
+id: cc567a1c-6d09-454f-bfc7-af1bba188ec9
+name: "@puddleworks/swamp-token-unused-recipe"
+description: "Answer which swamp tokens are unused or unexpected from the last stored audit, without calling a model."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"swamp-token-unused","extension":"@puddleworks/swamp-token-usage","pattern":"are any swamp tokens unused or unexpected(?: ?[?.!]+)?","dataName":"latest-unused-unexpected","inputs":{},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No swamp token audit has been run yet. Ask \"audit the swamp collective tokens\" to run one.","source":{"url":"http://127.0.0.1:3002/requests/f3b19c89-1f7a-4740-b708-485ae198228f","version":1}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Answer which swamp tokens are unused or unexpected from the last stored audit, without calling a model."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: latest
+        description: "Read the unused and unexpected tokens from the last stored audit; starts nothing."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: swamp-token-usage-model
+          methodName: latest
+          inputs: 
+            view: unused-unexpected
